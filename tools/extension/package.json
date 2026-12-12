@@ -1,8 +1,8 @@
 {
   "name": "bio-explorer",
   "displayName": "Bioinformatika – průzkumník",
-  "description": "Živá grafická mapa cvičných souborů nad terminálem",
-  "version": "1.1.0",
+  "description": "Pevný grafický průzkumník celého pracovního prostředí nad skutečným Bashem",
+  "version": "1.2.0",
   "publisher": "peoblouk",
   "engines": {
     "vscode": "^1.85.0"
