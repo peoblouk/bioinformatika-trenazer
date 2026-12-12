@@ -2,13 +2,7 @@
   "name": "Bioinformatika – průzkumník",
   "image": "mcr.microsoft.com/devcontainers/miniconda:3",
   "postCreateCommand": "bash tools/setup.sh",
-  "postAttachCommand": "bash tools/start.sh",
-  "portsAttributes": {
-    "8765": {
-      "label": "Průzkumník souborů",
-      "onAutoForward": "openPreview"
-    }
-  },
+  "postAttachCommand": "bash tools/install-explorer.sh",
   "customizations": {
     "vscode": {
       "settings": {
@@ -28,9 +22,7 @@
         "terminal.integrated.shellIntegration.enabled": false,
         "workbench.startupEditor": "none",
         "workbench.panel.defaultLocation": "bottom",
-        "task.allowAutomaticTasks": "on",
-        "remote.autoForwardPorts": true,
-        "remote.autoForwardPortsSource": "process",
+        "remote.autoForwardPorts": false,
         "files.exclude": {
           "**/.trainer-*": true,
           "**/.trainer.*": true,
