@@ -1,0 +1,26 @@
+{
+  "name": "Bioinformatika – Linux trenažér",
+  "image": "mcr.microsoft.com/devcontainers/miniconda:3",
+  "postCreateCommand": "bash tools/setup.sh",
+  "postStartCommand": "bash tools/start.sh",
+  "forwardPorts": [
+    8765
+  ],
+  "portsAttributes": {
+    "8765": {
+      "label": "Výukový panel",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "terminal.integrated.cwd": "${workspaceFolder}/cviceni",
+        "terminal.integrated.fontSize": 15,
+        "workbench.startupEditor": "readme",
+        "files.autoSave": "afterDelay"
+      }
+    }
+  }
+}
