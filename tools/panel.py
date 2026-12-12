@@ -6,6 +6,7 @@ import stat
 ROOT = Path(__file__).resolve().parent.parent
 PRACTICE = ROOT / 'cviceni'
 STATE = ROOT / '.trainer-cwd'
+OPERATION = ROOT / '.trainer-operation'
 VERSION = 3
 
 def tree(p, depth=0):
@@ -18,7 +19,7 @@ def tree(p, depth=0):
         s = p.stat()
         if not stat.S_ISREG(s.st_mode):
             return {'name': p.name, 'type': 'other'}
-        n = {'name': p.name, 'type': 'file', 'size': s.st_size, 'executable': bool(s.st_mode & stat.S_IXUSR), 'modified': s.st_mtime_ns}
+        n = {'name': p.name, 'type': 'file', 'size': s.st_size, 'executable': bool(s.st_mode & stat.S_IXUSR), 'modified': s.st_mtime_ns, 'identity': f'{s.st_dev}:{s.st_ino}'}
         if p.suffix.lower() in ('.fas','.fasta','.aln','.txt','.sh','.md','.csv','.tsv','.json','.py') and s.st_size <= 100000:
             raw = p.read_text(errors='replace')
             n.update(preview=raw[:12000], lines=len(raw.splitlines()), headers=sum(x.startswith('>') for x in raw.splitlines()), truncated=len(raw)>12000)
@@ -37,7 +38,12 @@ def state():
         relative = '' if rel == '.' else rel
     except ValueError:
         relative = None
-    return {'version': VERSION, 'cwd': relative, 'outside': relative is None, 'tree': tree(PRACTICE)}
+    operation = None
+    try:
+        operation = json.loads(OPERATION.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        pass
+    return {'version': VERSION, 'cwd': relative, 'absolute': str(cwd), 'outside': relative is None, 'tree': tree(PRACTICE), 'operation': operation}
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
