@@ -3,4 +3,6 @@
 /.trainer.pid
 /.trainer-history
 /.trainer-events.jsonl
+/.trainer-cwd
+/.trainer-cwd.*
 __pycache__/
