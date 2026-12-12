@@ -69,7 +69,7 @@ function describeOperation(op,d){
  else if(k==='conda'){description='Práce s prostředím nebo balíčky Conda. Výsledek sleduj v terminálu.'}
  else {description='Příkaz dokončen. Mapa ukazuje skutečný stav souborů.'}
  if(success&&read.includes(k)&&activeTargets.size===1&&!activeOutputs.size){const p=[...activeTargets][0];if(find(p)?.type==='file')selected=p}
- else if(k!=='cat')selected=null;
+ else selected=null;
  const opbox=$('operation');opbox.hidden=false;$('opcmd').textContent=op.command;$('opstatus').textContent=success?'Dokončeno':'Chyba · '+op.status;$('opstatus').className='opstatus'+(success?'':' error');$('opdesc').textContent=description;$('opchips').replaceChildren();
  for(const p of [...activeTargets].slice(0,12))$('opchips').append(textNode('span',displayPath(p),'opchip target'));
  for(const p of [...activeOutputs].slice(0,12))$('opchips').append(textNode('span','→ '+displayPath(p),'opchip output'));
@@ -90,16 +90,16 @@ function drawFolders(n,p='',depth=0){if(!n||n.type!=='dir')return;const b=docume
 function bytes(n){return n<1024?n+' B':(n/1024).toFixed(1)+' kB'}
 function render(){if(!tree){$('map').replaceChildren(textNode('div','Složka cviceni zatím není připravena.','empty'));return}if(!find(view)){view='';selected=null}let n=find(view);const map=$('map');map.replaceChildren();const root=textNode('div','','map-root');root.append(drawMap(tree));map.append(root);fresh=false;$('cwd').textContent=absolute||displayPath(cwd);$('outside').hidden=!outside;$('follow').classList.toggle('active',follow);$('up').disabled=!view;$('crumbs').replaceChildren();let parts=view?['cviceni',...view.split('/')]:['cviceni'];parts.forEach((v,i)=>{if(i)$('crumbs').append(textNode('span','›','sep'));let b=textNode('button',v,'crumb');b.onclick=()=>go(parts.slice(1,i+1).join('/'));$('crumbs').append(b)});$('folders').replaceChildren();drawFolders(tree);$('foldername').textContent=n?.name||'cviceni';let children=n?.children||[];$('count').textContent=children.length+' položek';$('items').replaceChildren();for(const c of children){let p=join(view,c.name);let b=document.createElement('button');b.className='item'+(highlight.has(p)?' changed':'')+(selected===p?' selected':'');b.append(icon(c.type),textNode('span',c.name,'name'),textNode('span',c.type==='dir'?'Složka':c.type==='file'?bytes(c.size)+(c.executable?' · spustitelný':''):c.type==='link'?'Odkaz':'Soubor','meta'));b.onclick=()=>{if(c.type==='dir')go(p);else{selected=p;render()}};$('items').append(b)}if(!children.length)$('items').append(textNode('div','Tato složka je prázdná.','empty'));let f=selected!==null?find(selected):null;$('preview').hidden=!f;if(f){$('filename').textContent=f.name;$('fileinfo').textContent=(f.size!==undefined?bytes(f.size):'')+(f.lines!==undefined?' · '+f.lines+' řádků':'')+(/\.(fas|fasta|aln)$/i.test(f.name)&&f.headers!==undefined?' · '+f.headers+' sekvencí':'');$('filecontent').textContent=f.preview!==undefined?f.preview+(f.truncated?'\n… náhled zkrácen':''):'Náhled tohoto souboru není dostupný.'}}
 $('up').onclick=()=>go(parent(view));$('follow').onclick=()=>{follow=true;view=outside?'':cwd;selected=null;render()};$('close').onclick=()=>{selected=null;render()};
-let signature='';
+let signature='',lastDiff=null,lastDiffAt=0;
 function accept(s){if(s.version!==3)throw Error('Verze serveru');const current=JSON.stringify(s);if(current!==signature){
- const oldcwd=cwd,oldoutside=outside;cwd=s.cwd||'';outside=s.outside;absolute=s.absolute||'';tree=s.tree;const changes=diff(tree);
+ const oldcwd=cwd,oldoutside=outside;cwd=s.cwd||'';outside=s.outside;absolute=s.absolute||'';tree=s.tree;const changes=diff(tree);if(changes){lastDiff=changes;lastDiffAt=Date.now()}
  if(oldcwd!==cwd||oldoutside!==outside){follow=true;selected=null}
  if(follow)view=outside?'':cwd;
  const op=s.operation;let newOp=op&&op.id!==opId;
- if(newOp){opId=op.id;highlight=new Set(changes?[...changes.add,...changes.edited,...changes.moves.map(m=>m.to)]:[]);describeOperation(op,changes)}
+ if(newOp){opId=op.id;const mutates=['mv','cp','mkdir','rm','rmdir','touch','chmod','cat','history','mafft','for','./mafft.sh'];const observed=changes||(mutates.includes(op.kind)&&Date.now()-lastDiffAt<1600?lastDiff:null);highlight=new Set(observed?[...observed.add,...observed.edited,...observed.moves.map(m=>m.to)]:[]);describeOperation(op,observed);if(observed&&!changes)showEffect(observed,oldcwd,oldoutside);lastDiff=null;lastDiffAt=0}
  signature=current;render();
  if(changes||oldcwd!==cwd||oldoutside!==outside)showEffect(changes,oldcwd,oldoutside);
- else if(newOp)$('effect').hidden=true;
+ else if(newOp&&!(highlight.size&&['mv','cp','mkdir','rm','rmdir','touch','chmod','cat','history','mafft','for','./mafft.sh'].includes(op.kind)))$('effect').hidden=true;
  }$('connection').textContent='● Živě';$('connection').className='live'}
 if(typeof acquireVsCodeApi==='function'){
  const vscode=acquireVsCodeApi();
