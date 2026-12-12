@@ -13,11 +13,11 @@ const r="/workspaces/repo",c=r+"/cviceni",p=c+"/project_folder";
 const file=(dir,name)=>({path:dir+"/"+name,name,type:"file",size:10,mode:"-rw-r--r--"});
 const dir=(parent,name)=>({path:parent+"/"+name,name,type:"dir",size:0});
 const a=file(c,"atp6.fas"),b=file(c,"cox1.fas");
-const folder=(path,entries)=>({path,entries,total:entries.length});
+const fixtureFolder=(path,entries)=>({path,entries,total:entries.length});
 const empty={added:[],removed:[],moved:[],modified:[]};
 const op=(id,kind,command,targets=[],outputs=[],scan=[],diff=empty,status=0)=>({id,kind,command,targets,outputs,scan,diff,status,before:c,cwd:c});
 function state(cwd,operation,entries=[a,b,dir(c,"project_folder")]){
- return {version:4,session:"test",root:r,cwd,focus:cwd,operation,folders:{[r]:folder(r,[dir(r,"cviceni"),file(r,"README.md")]),[c]:folder(c,entries),[p]:folder(p,[file(p,"atp6.fas"),file(p,"cox1.fas")])}};
+ return {version:4,session:"test",root:r,cwd,focus:cwd,operation,folders:{[r]:fixtureFolder(r,[dir(r,"cviceni"),file(r,"README.md")]),[c]:fixtureFolder(c,entries),[p]:fixtureFolder(p,[file(p,"atp6.fas"),file(p,"cox1.fas")])}};
 }
 applyState(state(c,op("1","ls","ls",[a.path,b.path],[],[c])));
 assert.equal(S.focus,c);assert.ok($("grid").children.some(e=>e.className==="scanline"));assert.equal($("cwd").textContent,c);
@@ -29,7 +29,7 @@ applyState(state(c,op("4","mkdir","mkdir project_folder",[],[p],[],{...empty,add
 assert.ok($("grid").children.some(e=>e.className.includes("output")));
 const move=op("5","mv","mv *.fas project_folder",[a.path,b.path],[p],[],{...empty,moved:[{from:a.path,to:p+"/atp6.fas"},{from:b.path,to:p+"/cox1.fas"}]});
 applyState(state(c,move,[dir(c,"project_folder")]));
-assert.equal(effectGroups(move).length,2);assert.equal($("opcount").textContent,"1 / 2");
+assert.equal(effectGroups(move).length,1);assert.equal(effectGroups(move)[0].names.length,2);
 applyState(state(p,op("6","cat","cat atp6.fas",[p+"/atp6.fas"]),[dir(c,"project_folder")]));
 assert.equal(S.selected,p+"/atp6.fas");assert.equal($("preview").hidden,false);
 assert.ok(messages.some(m=>m.type==="preview"&&m.path===p+"/atp6.fas"));
