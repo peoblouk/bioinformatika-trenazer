@@ -1,11 +1,11 @@
 {
-  "name": "Bioinformatika – Linux trenažér",
+  "name": "Bioinformatika – průzkumník",
   "image": "mcr.microsoft.com/devcontainers/miniconda:3",
   "postCreateCommand": "bash tools/setup.sh",
   "postAttachCommand": "bash tools/start.sh",
   "portsAttributes": {
     "8765": {
-      "label": "Výukový panel",
+      "label": "Průzkumník souborů",
       "onAutoForward": "openPreview"
     }
   },
@@ -27,9 +27,20 @@
         "terminal.integrated.fontSize": 16,
         "terminal.integrated.shellIntegration.enabled": false,
         "workbench.startupEditor": "none",
+        "workbench.panel.defaultLocation": "bottom",
         "task.allowAutomaticTasks": "on",
-        "files.autoSave": "afterDelay",
-        "remote.autoForwardPorts": true
+        "remote.autoForwardPorts": true,
+        "remote.autoForwardPortsSource": "process",
+        "files.exclude": {
+          "**/.trainer-*": true,
+          "**/.trainer.*": true,
+          "**/.gitignore": true,
+          "**/.devcontainer": true,
+          "**/.vscode": true,
+          "**/seed": true,
+          "**/tools": true,
+          "**/README.md": true
+        }
       }
     }
   }
