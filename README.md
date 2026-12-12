@@ -1,4 +1,4 @@
-# Bioinformatika – Linux trenažér
+# Bioinformatika
 
 [Otevřít v GitHub Codespaces](https://codespaces.new/peoblouk/bioinformatika-trenazer)
 
