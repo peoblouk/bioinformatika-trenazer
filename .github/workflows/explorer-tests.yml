@@ -1,0 +1,24 @@
+name: Explorer regression tests
+on:
+  push:
+    paths:
+      - 'tools/**'
+      - '.devcontainer/**'
+      - '.github/workflows/explorer-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax
+        run: bash -n tools/trainer.bashrc tools/install-explorer.sh tools/start.sh
+      - name: Real Bash and filesystem
+        run: python3 tools/test-explorer.py
+      - name: Fixed layout and interactive commands
+        run: node tools/test-ui.js
+      - name: Package native extension
+        run: python3 tools/package-explorer.py /tmp/bio-explorer-test.vsix
