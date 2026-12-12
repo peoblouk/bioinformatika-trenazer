@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Výukový terminál",
+      "type": "process",
+      "command": "/bin/bash",
+      "args": [
+        "--rcfile",
+        "${workspaceFolder}/tools/trainer.bashrc",
+        "-i"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/cviceni"
+      },
+      "runOptions": {
+        "runOn": "folderOpen",
+        "instanceLimit": 1
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "clear": false,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    }
+  ]
+}
