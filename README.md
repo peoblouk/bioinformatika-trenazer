@@ -1,22 +1,32 @@
-# Bioinformatika
+# Bioinformatika – Linux trenažér
 
-[Otevřít v GitHub Codespaces](https://codespaces.new/peoblouk/bioinformatika-trenazer)
+[**Spustit v Codespaces**](https://codespaces.new/peoblouk/bioinformatika-trenazer)
 
-## Na tabletu
+## Začni cvičit
 
-1. Přihlas se na GitHub vlastním účtem a otevři odkaz výše. Vytvoř Codespace.
-2. Po dokončení přípravy otevři Terminal → New Terminal. Výchozí složka je `cviceni`.
-3. V panelu PORTS otevři port 8765 – Výukový panel. Port nech soukromý. Pokud se panel nespustí, z kořene repozitáře spusť `bash tools/start.sh`.
-4. Zadej příkazy do skutečného terminálu a sleduj živý strom souborů v panelu. Dokončení potvrzuješ sama. Na tabletu přepínej karty nebo použij rozdělenou obrazovku.
+1. Přihlas se na GitHub vlastním účtem, otevři odkaz a vytvoř Codespace.
+2. Po přípravě se automaticky otevře výukový panel v editoru a skutečný Bash terminál dole. Pokud se VS Code zeptá na povolení automatických úloh, povol je pro tento repozitář.
+3. Čti zadání nahoře a piš příkazy dole. Správný příkaz tě posune automaticky. Vpravo sleduj živý strom souborů, změny, obsah a FASTA hlavičky.
+4. Pokud nevíš, použij tlačítko Zobrazit příkaz. Panel vysvětlí jednotlivé části příkazu.
 
-## Cvičení
+Na tabletu doporučujeme orientaci na šířku. Všech 34 kroků je v panelu. Příkazy se provádějí ve skutečném Linuxu, nikoli v simulaci. Kontrola pracuje s příkazem, návratovým kódem a pracovní složkou; nejde o obecný analyzátor všech možných ekvivalentních příkazů.
 
-34 kroků: `mkdir`, `ls`, `cd`, `pwd`, `mv`, `cat`, `wc`, `grep`, `>`, `|`, `history`, Conda, MAFFT, cyklus `for`, `rm`, `chmod`, spuštění skriptu.
+### Pokud se okno automaticky neotevře
 
-FASTA sekvence jsou syntetické. Očekávej 8 hlaviček a 16 řádků v all.fasta. Zápis `cd..` je záměrně chybný. Před druhou částí se vrať do `cviceni`; před chmod přesuň skript příkazem `mv ../mafft.sh .`.
+- Otevři panel **Ports**, u 8765 vyber **Preview in Editor**. Port nech soukromý.
+- Pokud terminál chybí, otevři **Terminal → New Terminal** a vyber profil **Bioinformatika**.
+- Pokud server neběží, z libovolné složky v repozitáři spusť `bash /workspaces/bioinformatika-trenazer/tools/start.sh`.
 
-## Reset
+### Aktualizace již existujícího Codespace
 
-V kořeni repozitáře spusť `bash tools/reset.sh`. Původní cvičení bude přesunuto do zálohy. Otevři nový terminál a v panelu vyber Od začátku. Conda a MAFFT zůstávají.
+V terminálu spusť `git pull --ff-only`, potom přes paletu příkazů spusť **Codespaces: Rebuild Container**. Případně vytvoř nový Codespace z aktuální verze. Existující složku cviceni příprava znovu nepřepisuje.
 
-Panel pouze čte soubory v `cviceni`, nespouští příkazy. Pracuješ ve skutečném Linuxu. Po skončení Codespace zastav, aby nečerpal výpočetní kvótu.
+## Obsah
+
+34 kroků: mkdir, ls, cd, pwd, mv, cat, wc, grep, přesměrování, roury, history, Conda, MAFFT, for, rm, chmod, spouštění skriptů. Vstupní data jsou syntetická (8 FASTA hlaviček, 16 řádků v all.fasta). Zápis cd.. je úmyslná chyba.
+
+## Obnovení cvičení
+
+Z kořene repozitáře spusť `bash tools/reset.sh`. Původní cvičení se zálohuje. Zavři starý terminál, otevři nový profil Bioinformatika a v panelu klikni Od začátku. Balíčky Conda zůstávají.
+
+Historie cvičení je lokální v Codespace a není součástí commitu. Panel poskytuje pouze čtení souborů a událostí; nespouští vzdálené příkazy. Po skončení Codespace zastav kvůli výpočetní kvótě.
