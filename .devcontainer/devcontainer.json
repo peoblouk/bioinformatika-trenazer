@@ -25,13 +25,7 @@
         "remote.autoForwardPorts": false,
         "files.exclude": {
           "**/.trainer-*": true,
-          "**/.trainer.*": true,
-          "**/.gitignore": true,
-          "**/.devcontainer": true,
-          "**/.vscode": true,
-          "**/seed": true,
-          "**/tools": true,
-          "**/README.md": true
+          "**/.trainer.*": true
         }
       }
     }
