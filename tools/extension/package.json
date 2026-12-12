@@ -2,7 +2,7 @@
   "name": "bio-explorer",
   "displayName": "Bioinformatika – průzkumník",
   "description": "Pevný grafický průzkumník celého pracovního prostředí nad skutečným Bashem",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "publisher": "peoblouk",
   "engines": {
     "vscode": "^1.85.0"
