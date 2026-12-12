@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Výukový terminál",
+      "label": "Terminál",
       "type": "process",
       "command": "/bin/bash",
       "args": [
@@ -11,7 +11,7 @@
         "-i"
       ],
       "options": {
-        "cwd": "${workspaceFolder}/cviceni"
+        "cwd": "${workspaceFolder}"
       },
       "runOptions": {
         "runOn": "folderOpen",
