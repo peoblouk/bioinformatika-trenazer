@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 
 source = Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory(prefix='bio-explorer-test-') as tmp:
@@ -64,4 +65,7 @@ with tempfile.TemporaryDirectory(prefix='bio-explorer-test-') as tmp:
     assert op(25)['status']!=0 and events[25]['cwd']==cv
     result=json.loads(subprocess.check_output(['python3',str(root/'tools/panel.py'),'preview',project+'/atp6.fas'],text=True,env=env))
     assert result['available'] and '>vzorek_A_atp6' in result['text']
-    print('PASS: 26 real Bash commands, navigation, glob move, redirection, grep, copy, rename, delete, outside repo and preview.')
+    if '--json' in sys.argv:
+        print(json.dumps({'events':events,'preview':result},ensure_ascii=True))
+    else:
+        print('PASS: 26 real Bash commands, navigation, glob move, redirection, grep, copy, rename, delete, outside repo and preview.')
