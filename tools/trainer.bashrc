@@ -1,5 +1,6 @@
 # Dedicated interactive Bash for this practice repository.
 source "$HOME/.bashrc"
+set +o history
 __trainer_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 if [[ -d "$__trainer_root/cviceni" && "$PWD" != "$__trainer_root/cviceni" && "$PWD" != "$__trainer_root/cviceni/"* ]]; then cd "$__trainer_root/cviceni"; fi
 HISTFILE="$__trainer_root/.trainer-history"
@@ -7,7 +8,6 @@ HISTCONTROL=
 HISTIGNORE=
 HISTSIZE=5000
 shopt -s cmdhist lithist
-set -o history
 history -c
 history -r 2>/dev/null || true
 __trainer_last="$(HISTTIMEFORMAT= history 1)"
@@ -32,3 +32,5 @@ else
   PROMPT_COMMAND="__trainer_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 fi
 printf '\nBioinformatika: zadej příkaz podle výukového panelu.\n\n'
+
+set -o history
