@@ -78,7 +78,7 @@ function chip(p,cls,label){const b=el('button','chip '+cls);b.title=p;b.append(i
 function arrow(){return el('span','flowarrow'+(Date.now()<S.animateUntil?' moving':''),'→')}
 function effectGroups(op){if(!op)return [];const d=op.diff||{};if(op.kind==='mv'&&d.moved?.length)return d.moved.map(m=>({from:m.from,to:m.to,label:basename(m.from)}));
  if(op.kind==='cd'&&op.status===0)return [{from:op.before,to:op.cwd}];
- if(op.kind==='cp'){const targets=op.targets||[],added=d.added||[];return added.map(p=>({from:targets.find(t=>basename(t)===basename(p))||targets[0],to:p}))}
+ if(op.kind==='cp'){const targets=op.targets||[],added=unique([...(d.added||[]),...(d.modified||[])]);return added.map(p=>({from:targets.find(t=>basename(t)===basename(p))||targets[0],to:p}))}
  if(['rm','rmdir'].includes(op.kind))return (d.removed||[]).map(p=>({removed:p}));
  if(op.kind==='ls')return (op.scan||[]).map(p=>({source:p}));
  const inputs=op.targets||[],outputs=unique([...(op.outputs||[]),...(d.added||[]),...(d.modified||[])]);
@@ -94,14 +94,14 @@ function renderOperation(){const op=S.op,e=$('effects');e.replaceChildren();$('o
 }
 function render(){renderHead();renderNav();renderGrid();renderPreview();renderOperation()}
 function applyState(data){
- if(data.version!==4)return;const old=S.data;S.data=data;const op=data.operation;
+ if(data.version!==4)return;const old=S.data;S.data=data;const op=data.operation;if(old&&old.session!==data.session){S.opId=null;S.op=null;S.focus='';S.page=0;S.navpage=0;closePreview()}if(!op){S.op=null;S.opId=null}
  const newOp=op&&op.id!==S.opId;
- if(!old||old.cwd!==data.cwd||newOp){S.focus=data.cwd;S.follow=true;S.page=0;S.navpage=0;closePreview();if(!old||old.cwd!==data.cwd||newOp)post({type:'follow'})}
+ if(!old||old.session!==data.session||old.cwd!==data.cwd||newOp){S.focus=data.cwd;S.follow=true;S.page=0;S.navpage=0;closePreview();if(!old||old.session!==data.session||old.cwd!==data.cwd||newOp)post({type:'follow'})}
  else if(!S.focus)S.focus=data.focus||data.cwd;
  if(newOp){
    S.opId=op.id;S.op=op;S.opPage=0;S.animateUntil=Date.now()+1400;S.scanUntil=Date.now()+2300;
    if(op.kind==='ls'&&op.status===0){S.hidden=hasFlag(op.command,'aA');if(op.scan?.length===1)S.focus=op.scan[0]}
-   if(op.kind==='cat'&&op.status===0&&op.targets?.length===1&&find(op.targets[0])?.type==='file'&&!(op.outputs||[]).length){S.focus=parent(op.targets[0]);chooseFile(op.targets[0])}
+   if(['cat','head','tail'].includes(op.kind)&&op.status===0&&op.targets?.length===1&&find(op.targets[0])?.type==='file'&&!(op.outputs||[]).length){S.focus=parent(op.targets[0]);chooseFile(op.targets[0])}
  }
  if(!newOp&&S.selected&&!find(S.selected))closePreview();
  render();
