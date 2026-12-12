@@ -1,6 +1,6 @@
 """Describe the last completed exercise command; never execute or replay it."""
 from pathlib import Path
-import sys, json, time, uuid, shlex, glob, os
+import sys, json, time, uuid, shlex, glob, os, re
 
 root = Path(__file__).resolve().parent.parent
 practice = root / 'cviceni'
@@ -16,15 +16,14 @@ def relative(p):
         return None
 
 try:
-    lexer = shlex.shlex(command, posix=True, punctuation_chars='|><;&')
-    lexer.whitespace_split = True
-    lexer.commenters = ''
-    tokens = list(lexer)
+    # Keep quoted ">" distinct from shell redirection.
+    raw_tokens = re.findall(r"""(?:'[^']*'|"[^"]*"|\\.|[^\s|><;&'"\\])+|[|><;&]+""", command)
+    tokens = [((shlex.split(t) or [''])[0], False) if t[0] not in '|><;&' else (t, True) for t in raw_tokens]
 except ValueError:
     tokens = []
 if not tokens:
     sys.exit(0)
-kind = tokens[0]
+kind = tokens[0][0]
 allowed = {'ls','pwd','cd','cd..','mkdir','rmdir','mv','cp','rm','touch','cat','grep','wc','head','tail','chmod','history','mafft','for','./mafft.sh','conda','echo','clear'}
 if kind not in allowed:
     sys.exit(0)
@@ -33,14 +32,14 @@ sources, outputs, segment = [], [], []
 segments=[]
 i=0
 while i<len(tokens):
-    t=tokens[i]
-    if t in ('>','>>','<'):
+    t, operator=tokens[i]
+    if operator and t in ('>','>>','<'):
         if i+1<len(tokens):
-            if t=='<': segment.append(tokens[i+1])
-            else: outputs.append(tokens[i+1])
+            if t=='<': segment.append(tokens[i+1][0])
+            else: outputs.append(tokens[i+1][0])
         i+=2
         continue
-    if t=='|':
+    if operator and t=='|':
         segments.append(segment); segment=[]
     else: segment.append(t)
     i+=1
