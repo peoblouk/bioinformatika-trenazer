@@ -1,4 +1,6 @@
 /cviceni/
 /.trainer.log
 /.trainer.pid
+/.trainer-history
+/.trainer-events.jsonl
 __pycache__/
