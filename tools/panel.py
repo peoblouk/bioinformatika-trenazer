@@ -95,8 +95,8 @@ def snapshot(cwd):
     return out
 
 def changes(before, after):
-    added={p:n for p,n in after.items() if p not in before}
-    removed={p:n for p,n in before.items() if p not in after}
+    added={p:n for p,n in after.items() if p not in before or n['id']!=before[p]['id']}
+    removed={p:n for p,n in before.items() if p not in after or n['id']!=after[p]['id']}
     # Changes due solely to moving the observation scope outside the repo are not file operations.
     moved=[]
     for p,n in sorted(list(added.items()),key=lambda x:x[0].count('/')):
@@ -171,10 +171,10 @@ def operation(command,status,before,after,old,new):
         if cmd=='ls':
             dirs=[p for a in args for p in expand(a,before,new)] if args else [before]
             for p in dirs:
-                if new.get(p,{}).get('type')=='dir':
+                if (new.get(p) or entry(p) or {}).get('type')=='dir':
                     scan.append(p)
                     hidden=any(a[0]=='--all' or a[0]=='--almost-all' or (a[0].startswith('-') and not a[0].startswith('--') and any(c in a[0][1:] for c in 'aA')) for a in seg[1:])
-                    targets.extend(q for q in new if os.path.dirname(q)==p and q!=p and (hidden or not os.path.basename(q).startswith('.')))
+                    targets.extend(e['path'] for e in listing(p)['entries'] if hidden or not e['name'].startswith('.'))
                 else:targets.append(p)
         elif cmd in ('cat','grep','wc','head','tail','mafft','rm','mkdir','rmdir','mv','cp','touch','chmod'):
             targets.extend(p for a in args for p in expand(a,before,old if cmd in ('mv','rm','rmdir') else new))
@@ -216,7 +216,7 @@ def state(session='main', browse=None):
             paths.add(os.path.dirname(p))
             if os.path.isdir(p) and not os.path.islink(p): paths.add(p)
     folders={p:listing(p) for p in sorted(paths) if os.path.isdir(p)}
-    return {'version':4,'root':str(ROOT),'cwd':cwd,'focus':focus,'operation':op,'folders':folders}
+    return {'version':4,'session':session,'root':str(ROOT),'cwd':cwd,'focus':focus,'operation':op,'folders':folders}
 
 def preview(p):
     p=absolute(p)
