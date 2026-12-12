@@ -3,8 +3,12 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const executable=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));
+ const browser=await chromium.launch({headless:true,...(executable?{executablePath:executable}:{}),args:['--no-sandbox']});
+ const real=JSON.parse(execFileSync('python3',[path.join(__dirname,'test-explorer.py'),'--json'],{encoding:'utf8',timeout:120000,maxBuffer:32*1024*1024}));
  const sizes=[[1280,480],[1024,320],[820,300],[768,240],[390,300]];
  const r='/workspaces/bioinformatika-trenazer',c=r+'/cviceni',p=c+'/project_folder';
  const file=(dir,name)=>({path:dir+'/'+name,name,type:'file',size:100,mode:'-rw-r--r--'});
@@ -44,7 +48,22 @@ const {pathToFileURL}=require('node:url');
   const many=Array.from({length:80},(_,i)=>file(c,'file'+i+'.txt'));
   await send(state(c,op('7','ls','ls',many.map(x=>x.path),[],[c]),many));
   assert.ok(await page.locator('#next').isEnabled());await page.locator('#next').click();assert.ok((await page.locator('#pagecount').textContent()).startsWith('2 / '));await fixed('80 files');
-  assert.deepEqual(errors,[]);await page.screenshot({path:'browser-'+width+'x'+height+'.png'});await page.close();
+  assert.deepEqual(errors,[]);await page.screenshot({path:'browser-'+width+'x'+height+'.png'});
+  for(const [i,event] of real.events.entries()){
+    await send(event);
+    assert.equal(await page.locator('#cwd').textContent(),event.cwd,'Real Bash cwd '+i);
+    assert.ok((await page.locator('#cmd').textContent()).includes(event.operation.command),'Real Bash command '+i);
+    await fixed('real Bash '+i);
+    if(event.operation.kind==='mv'&&event.operation.diff.moved.length)assert.ok(await page.locator('.move-file').count(),'Move icons '+i);
+    if(event.operation.kind==='ls'&&event.operation.scan.length)assert.ok(await page.locator('.scanline').count(),'Real ls scan '+i);
+    if(event.operation.command==='cat atp6.fas'){
+      assert.ok(await page.locator('#preview').isVisible());
+      const req=await page.evaluate(()=>window.bridge.filter(m=>m.type==='preview').at(-1));
+      await page.evaluate(({req,preview})=>window.postMessage({type:'preview',request:req.request,data:preview},'*'),{req,preview:real.preview});
+      await page.waitForTimeout(70);assert.ok((await page.locator('#ptext').textContent()).includes('>vzorek_A_atp6'));
+    }
+  }
+  assert.deepEqual(errors,[]);await page.close();
   console.log('PASS Chromium '+width+'×'+height);
  }
  }finally{await browser.close()}
