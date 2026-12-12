@@ -1,6 +1,7 @@
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json, stat
+from collections import deque
 ROOT=Path(__file__).resolve().parent.parent
 PRACTICE=ROOT/'cviceni'
 def tree(p, depth=0):
@@ -13,11 +14,22 @@ def tree(p, depth=0):
         raw=p.read_text(errors='replace'); out.update({'preview':raw[:5000],'lines':raw.count('\n'),'headers':sum(x.startswith('>') for x in raw.splitlines())})
     return out
 class Handler(BaseHTTPRequestHandler):
+    def do_HEAD(self):
+        self.send_response(200); self.end_headers()
     def do_GET(self):
         if self.path=='/api/tree':
             try: body=json.dumps(tree(PRACTICE),ensure_ascii=False).encode() if PRACTICE.exists() else b'{}'
             except OSError: body=b'{}'
             mime='application/json'
+        elif self.path=='/api/events':
+            events=[]
+            try:
+                with (ROOT/'.trainer-events.jsonl').open(encoding='utf-8') as f:
+                    for line in deque(f,maxlen=250):
+                        try: events.append(json.loads(line))
+                        except ValueError: pass
+            except FileNotFoundError: pass
+            body=json.dumps(events,ensure_ascii=False).encode(); mime='application/json'
         elif self.path=='/': body=(ROOT/'tools/panel.html').read_bytes(); mime='text/html; charset=utf-8'
         else: self.send_error(404); return
         self.send_response(200); self.send_header('Content-Type',mime); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body)
