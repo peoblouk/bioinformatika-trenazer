@@ -22,3 +22,16 @@ jobs:
         run: node tools/test-ui.js
       - name: Package native extension
         run: python3 tools/package-explorer.py /tmp/bio-explorer-test.vsix
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Real Chromium rendering
+        run: node tools/test-browser.cjs
+      - name: Save browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: explorer-browser-screenshots
+          path: browser-*.png
+          if-no-files-found: ignore
