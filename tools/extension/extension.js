@@ -10,7 +10,7 @@ function activate(context) {
   const practice=path.join(root,'cviceni');
   let terminal;
   function showTerminal() {
-    terminal=vscode.window.terminals.find(t=>t.name==='Bioinformatika') || vscode.window.createTerminal({name:'Bioinformatika',cwd:practice,shellPath:'/bin/bash',shellArgs:['--rcfile',path.join(root,'tools','trainer.bashrc'),'-i']});
+    terminal=vscode.window.terminals.find(t=>t.name==='Bioinformatika – vizualizace') || vscode.window.createTerminal({name:'Bioinformatika – vizualizace',cwd:practice,shellPath:'/bin/bash',shellArgs:['--rcfile',path.join(root,'tools','trainer.bashrc'),'-i']});
     terminal.show(true);
   }
   function push() {
@@ -26,7 +26,7 @@ function activate(context) {
     panel=p;
     p.webview.options={enableScripts:true,localResourceRoots:[]};
     const nonce=crypto.randomBytes(18).toString('base64');
-    let html=fs.readFileSync(path.join(context.extensionPath,'panel.html'),'utf8');
+    let html=fs.readFileSync(path.join(root,'tools','panel.html'),'utf8');
     html=html.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'nonce-'+nonce+'\';">').replace('<script>','<script nonce="'+nonce+'">');
     p.webview.html=html;
     const receiver=p.webview.onDidReceiveMessage(m=>{if(m?.type==='ready')push()});
